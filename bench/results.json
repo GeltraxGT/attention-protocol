@@ -1,0 +1,134 @@
+{
+  "schema_version": 1,
+  "synthetic": true,
+  "seed": 20261212,
+  "capacity_bytes_per_tick": 100000,
+  "tick_seconds": 1,
+  "note": "Deterministic synthetic simulation with simulated attention; not measured user behaviour or network performance. Metric definitions: SPEC.md section 11.",
+  "scenarios": {
+    "mixed_attention": {
+      "attention": {
+        "focused_completion_ticks": [
+          91,
+          91,
+          91,
+          84,
+          86,
+          100
+        ],
+        "focused_mean_completion_ticks": 90.5,
+        "focused_p95_completion_ticks": 100,
+        "background_max_completion_ticks": 244,
+        "min_allocation_active_bytes": 1041,
+        "jain_total_bytes_snapshot": 0.5503,
+        "snapshot_tick": 60,
+        "ticks_run": 244
+      },
+      "equal_share": {
+        "focused_completion_ticks": [
+          222,
+          225,
+          223,
+          204,
+          211,
+          244
+        ],
+        "focused_mean_completion_ticks": 221.5,
+        "focused_p95_completion_ticks": 244,
+        "background_max_completion_ticks": 244,
+        "min_allocation_active_bytes": 4166,
+        "jain_total_bytes_snapshot": 1.0,
+        "snapshot_tick": 60,
+        "ticks_run": 244
+      }
+    },
+    "fraud": {
+      "trust": {
+        "fraud_share_of_allocated": 0.0591,
+        "honest_focused_completion_ticks": [
+          47,
+          48,
+          47,
+          48
+        ],
+        "honest_focused_mean_completion_ticks": 47.5,
+        "ticks_run": 48,
+        "fraud_trust": 0.05,
+        "fraud_flags": [
+          "dwell_exceeds_elapsed",
+          "superhuman_interaction_rate"
+        ]
+      },
+      "naive_raw": {
+        "fraud_share_of_allocated": 0.2735,
+        "honest_focused_completion_ticks": [
+          63,
+          64,
+          63,
+          65
+        ],
+        "honest_focused_mean_completion_ticks": 63.75,
+        "ticks_run": 65
+      }
+    },
+    "focus_shift": {
+      "shift_tick": 30,
+      "ticks_until_new_focus_largest": 1,
+      "allocations_around_shift": {
+        "28": {
+          "old_focus_flow-0": 31369,
+          "new_focus_flow-1": 13545
+        },
+        "29": {
+          "old_focus_flow-0": 31362,
+          "new_focus_flow-1": 13738
+        },
+        "30": {
+          "old_focus_flow-0": 25124,
+          "new_focus_flow-1": 19553
+        },
+        "31": {
+          "old_focus_flow-0": 20869,
+          "new_focus_flow-1": 23434
+        },
+        "32": {
+          "old_focus_flow-0": 18371,
+          "new_focus_flow-1": 26219
+        },
+        "33": {
+          "old_focus_flow-0": 16849,
+          "new_focus_flow-1": 28041
+        },
+        "34": {
+          "old_focus_flow-0": 15793,
+          "new_focus_flow-1": 28856
+        },
+        "35": {
+          "old_focus_flow-0": 15219,
+          "new_focus_flow-1": 29813
+        },
+        "36": {
+          "old_focus_flow-0": 14603,
+          "new_focus_flow-1": 30452
+        },
+        "37": {
+          "old_focus_flow-0": 14439,
+          "new_focus_flow-1": 30737
+        },
+        "38": {
+          "old_focus_flow-0": 14025,
+          "new_focus_flow-1": 30911
+        },
+        "39": {
+          "old_focus_flow-0": 13945,
+          "new_focus_flow-1": 31163
+        },
+        "40": {
+          "old_focus_flow-0": 13950,
+          "new_focus_flow-1": 31048
+        }
+      },
+      "ticks_run": 60
+    }
+  }
+}
