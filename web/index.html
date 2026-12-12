@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Attention Protocol — attention spotlight demo</title>
+<meta name="description" content="In-browser simulation of bandwidth allocated by attention, with a fairness floor and fraud discounting.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="loading" class="loading" role="status">
+  <p class="loading-title">Loading simulation…</p>
+  <p>Preparing six synthetic flows and the attention spotlight.</p>
+</div>
+
+<header class="site-header">
+  <p class="eyebrow">Attention Protocol · Slice C demo</p>
+  <h1>The attention spotlight</h1>
+  <p class="lede">
+    Bandwidth follows what you are actually looking at. The focused flow is
+    spotlit and earns the largest share; background flows yield — but a
+    fairness floor means they never drop to zero.
+  </p>
+  <p class="sim-label">
+    <strong>In-browser simulation.</strong> Synthetic attention signals only —
+    nothing about you is measured. The rules mirror the core protocol:
+    score from visibility, focus, dwell and interaction, smoothed with an
+    EMA (α = 0.35); a 25% fairness floor split equally; the remainder
+    shared in proportion to score; per-flow cap 60% and per-owner cap 80%;
+    fraud signals multiply trust by 0.6, clean signals recover +0.02.
+  </p>
+</header>
+
+<main id="app" hidden>
+  <section class="controls" aria-label="Simulation controls">
+    <div class="control-row">
+      <button id="play-pause" type="button" aria-pressed="true">Pause</button>
+      <button id="step" type="button">Step one tick</button>
+      <button id="reset" type="button">Reset</button>
+      <button id="fraud-toggle" type="button" aria-pressed="false">
+        Make the coupon tab fake its signals
+      </button>
+      <label class="check">
+        <input id="ghost-toggle" type="checkbox" checked>
+        Show equal-share ghost bar
+      </label>
+    </div>
+    <p class="control-note">
+      One tick models one second. Click a card’s focus button — or press
+      keys <kbd>1</kbd>–<kbd>6</kbd> — to move the spotlight. Allocation
+      follows with a visible EMA lag, not instantly.
+    </p>
+    <p id="announcer" class="announcer" aria-live="polite"></p>
+  </section>
+
+  <section aria-labelledby="link-heading" class="link-panel">
+    <div class="link-head">
+      <h2 id="link-heading">The shared link, this tick</h2>
+      <p class="tick-readout">Tick <span id="tick-count">0</span> · capacity 1,000 units/tick</p>
+    </div>
+    <div id="stacked-bar" class="stacked-bar" role="img"
+         aria-label="Stacked bar of this tick's allocation across all six flows"></div>
+    <ul class="legend">
+      <li><span class="swatch swatch-floor" aria-hidden="true"></span>
+        Hatched segment = fairness floor (25% of capacity, split equally — background flows yield the rest, never everything)</li>
+      <li><span class="swatch swatch-ghost" aria-hidden="true"></span>
+        Ghost marker = what equal sharing would give every flow (167 units)</li>
+    </ul>
+    <p id="tick-summary" class="tick-summary"></p>
+  </section>
+
+  <section aria-labelledby="flows-heading">
+    <h2 id="flows-heading" class="flows-heading">Six flows competing for the link</h2>
+    <div id="flow-grid" class="flow-grid"></div>
+  </section>
+
+  <section class="how" aria-labelledby="how-heading">
+    <h2 id="how-heading">How to read this</h2>
+    <ul>
+      <li><strong>Spotlight:</strong> the focused, visible flow earns the most attention score and the largest share — capped at 60% of the link so focus cannot monopolise it.</li>
+      <li><strong>Yielding, not starving:</strong> background flows score zero attention, yet the 25% floor still pays each active flow an equal slice. Watch their bars: small, labelled “floor”, never zero.</li>
+      <li><strong>Fraud:</strong> turn on signal-faking and the coupon tab claims focus and a burst of interactions while invisible. Each such tick is flagged (<em>invisible_interaction</em>, <em>focused_invisible</em>, <em>superhuman_interaction_rate</em>), trust is multiplied by 0.6 toward a 0.05 floor, its effective score collapses, and its share shrinks back to the floor. Turn faking off and trust recovers slowly, +0.02 per clean tick.</li>
+      <li><strong>EMA lag:</strong> move the spotlight and the new focus takes a few ticks to reach full share. That smoothing is deliberate — it stops allocation flapping — and it is also a real cost.</li>
+      <li><strong>Owner cap:</strong> photo backup and the software update share one owner (“system”), whose combined share is capped at 80%, so splitting into many flows cannot multiply an owner’s take.</li>
+    </ul>
+    <p class="honest">
+      Honest limits: this is a research toy with simulated attention, not a
+      production scheduler and not an argument that real browsers should
+      measure attention. Attention telemetry is sensitive; the protocol’s
+      privacy discussion lives in the specification.
+    </p>
+  </section>
+</main>
+
+<footer>
+  <p>Attention Protocol — in-browser simulation, synthetic data, zero external resources. Works from a local file or any static host.</p>
+</footer>
+
+<script src="attention.js"></script>
+</body>
+</html>
