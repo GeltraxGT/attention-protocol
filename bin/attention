@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Attention Protocol CLI.
+
+Usage:
+    bin/attention demo    small tick-by-tick synthetic simulation
+    bin/attention bench   run the benchmark (writes bench/results.json)
+
+Exit status: 0 success, 2 core package missing/incompatible,
+1 usage error.  Attention is simulated; see SPEC.md.
+"""
+
+import sys
+from pathlib import Path
+
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
+
+USAGE = "usage: attention demo|bench"
+
+
+def _load_core():
+    """Import the core package; return (module tuple, error)."""
+    try:
+        from attention import Allocator, AttentionTracker, Flow, Signal
+
+        return (Allocator, AttentionTracker, Flow, Signal), None
+    except Exception as exc:  # missing or incompatible core
+        return None, exc
+
+
+def demo():
+    core, error = _load_core()
+    if core is None:
+        print(
+            "error: core 'attention' package is missing or incompatible "
+            "(%r); demo not run." % (error,),
+            file=sys.stderr,
+        )
+        return 2
+    Allocator, AttentionTracker, Flow, Signal = core
+
+    capacity = 100_000
+    # flow_id, owner, signal factory per tick.  The fraud flow claims
+    # maximal attention with dwell/interaction counts far beyond one
+    # elapsed tick, so its trust collapses (SPEC.md section 7).
+    specs = [
+        ("focused-tab", "owner-a", lambda tick: Signal("focused-tab", tick, True, True, 1.0, 3)),
+        ("visible-tab", "owner-b", lambda tick: Signal("visible-tab", tick, True, False, 1.0, 1)),
+        ("background-sync", "owner-c", lambda tick: Signal("background-sync", tick, False, False, 0.0, 0)),
+        ("fraud-tab", "owner-d", lambda tick: Signal("fraud-tab", tick, True, True, 30.0, 50)),
+    ]
+    remaining = {flow_id: 2_000_000 for flow_id, _, _ in specs}
+    tracker = AttentionTracker()
+    allocator = Allocator(capacity)
+
+    print("Attention Protocol demo (synthetic simulation, not real telemetry)")
+    print("capacity %d bytes/tick, 1 tick = 1s simulated" % capacity)
+    print(
+        "%-4s %12s %12s %14s %12s %8s"
+        % ("tick", "focused", "visible", "background", "fraud", "trust")
+    )
+    for tick in range(8):
+        scores = {}
+        for flow_id, _owner, make_signal in specs:
+            scores[flow_id] = tracker.update(make_signal(tick))
+        flows = [
+            Flow(flow_id, owner, remaining[flow_id]) for flow_id, owner, _ in specs
+        ]
+        allocation = allocator.allocate(flows, scores)
+        for flow_id in remaining:
+            remaining[flow_id] -= allocation[flow_id]
+        print(
+            "%-4d %12d %12d %14d %12d %8.3f"
+            % (
+                tick,
+                allocation["focused-tab"],
+                allocation["visible-tab"],
+                allocation["background-sync"],
+                allocation["fraud-tab"],
+                tracker.trust("fraud-tab"),
+            )
+        )
+    assessment = tracker.assessment("fraud-tab")
+    print(
+        "fraud-tab trust %.3f, flags: %s"
+        % (assessment.trust, ", ".join(assessment.flags) or "none")
+    )
+    print("background-sync yields most of the link but never reaches zero (floor).")
+    return 0
+
+
+def bench():
+    try:
+        from bench import benchmark
+    except Exception as exc:
+        print("error: benchmark unavailable (%r)." % (exc,), file=sys.stderr)
+        return 2
+    return benchmark.main([])
+
+
+def main(argv):
+    if len(argv) != 1 or argv[0] not in ("demo", "bench"):
+        print(USAGE, file=sys.stderr)
+        return 1
+    if argv[0] == "demo":
+        return demo()
+    return bench()
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
